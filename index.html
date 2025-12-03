@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Shield - Complete 5-Sided Enclosure System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            overflow: hidden;
+            color: white;
+        }
+        
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%);
+            padding: 25px 40px;
+            z-index: 100;
+        }
+        
+        #logo {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        
+        #tagline {
+            font-size: 14px;
+            color: #B0BEC5;
+            margin-top: 5px;
+        }
+        
+        #info-panel {
+            position: absolute;
+            top: 120px;
+            left: 30px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 400px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            z-index: 10;
+        }
+        
+        .panel-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #4FC3F7;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid #4FC3F7;
+            padding-bottom: 10px;
+        }
+        
+        .coverage-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.15) 0%, rgba(76, 175, 80, 0.05) 100%);
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .coverage-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #E1F5FE;
+        }
+        
+        .coverage-status {
+            font-size: 20px;
+            color: #4CAF50;
+        }
+        
+        .feature-item {
+            margin: 12px 0;
+            padding: 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            font-size: 13px;
+            color: #CFD8DC;
+            line-height: 1.6;
+        }
+        
+        #stats {
+            position: absolute;
+            top: 120px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            min-width: 300px;
+            z-index: 10;
+        }
+        
+        .stats-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #667eea;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .stat-item {
+            margin: 18px 0;
+            padding: 18px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 12px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #B0BEC5;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-detail {
+            font-size: 11px;
+            color: #90A4AE;
+            margin-top: 5px;
+        }
+        
+        #controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 25px 35px;
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        .control-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+        }
+        
+        .control-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+        }
+        
+        .control-btn.secondary {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            box-shadow: 0 5px 20px rgba(67, 233, 123, 0.4);
+        }
+        
+        .control-btn.secondary:hover {
+            box-shadow: 0 8px 30px rgba(67, 233, 123, 0.6);
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 110px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #CFD8DC;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        
+        #view-mode {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(102, 126, 234, 0.95);
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 200;
+        }
+        
+        #view-mode.show {
+            opacity: 1;
+        }
+        
+        #loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+        
+        #loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .spinner {
+            width: 70px;
+            height: 70px;
+            border: 5px solid rgba(79, 195, 247, 0.2);
+            border-top-color: #4FC3F7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            margin-top: 25px;
+            font-size: 18px;
+            color: #4FC3F7;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text">Building Complete Enclosure System...</div>
+    </div>
+    
+    <div id="canvas-container"></div>
+    
+    <div id="header">
+        <div id="logo">URBAN SHIELD</div>
+        <div id="tagline">Complete 5-Sided Enclosure System • Full Thermal & Acoustic Protection</div>
+    </div>
+    
+    <div id="view-mode">COMPLETE COVERAGE VIEW</div>
+    
+    <div id="weather" style="position: absolute; top: 180px; left: 50%; transform: translateX(-50%); background: rgba(33, 150, 243, 0.9); padding: 12px 30px; border-radius: 25px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 15px; box-shadow: 0 5px 20px rgba(33, 150, 243, 0.5); z-index: 100;">
+        <span style="font-size: 24px;">❄️</span>
+        <span>Winnipeg Winter: -30°C | Active Construction Site</span>
+    </div>
+    
+    <div id="info-panel">
+        <div class="panel-title">5-Sided Coverage</div>
+        
+        <div class="coverage-item">
+            <span class="coverage-name">🔷 Front Wall</span>
+            <span class="coverage-status">✓</span>
+        </div>
+        
+        <div class="coverage-item">
+            <span class="coverage-name">🔷 Back Wall</span>
+            <span class="coverage-status">✓</span>
+        </div>
+        
+        <div class="coverage-item">
+            <span class="coverage-name">🔷 Left Side</span>
+            <span class="coverage-status">✓</span>
+        </div>
+        
+        <div class="coverage-item">
+            <span class="coverage-name">🔷 Right Side</span>
+            <span class="coverage-status">✓</span>
+        </div>
+        
+        <div class="coverage-item">
+            <span class="coverage-name">🔶 Roof/Top</span>
+            <span class="coverage-status">✓</span>
+        </div>
+        
+        <div class="panel-title" style="margin-top: 25px; font-size: 16px;">System Features</div>
+        
+        <div class="feature-item">
+            <strong>Complete Thermal Envelope:</strong> R-6 insulation on all surfaces prevents heat escape from every direction
+        </div>
+        
+        <div class="feature-item">
+            <strong>360° Acoustic Barrier:</strong> STC 32 sound blocking contains noise within the structure
+        </div>
+        
+        <div class="feature-item">
+            <strong>Dust Containment:</strong> Sealed enclosure prevents silica dust and particulate escape
+        </div>
+        
+        <div class="feature-item">
+            <strong>Weather Protection:</strong> Roof coverage allows work during snow and rain
+        </div>
+        
+        <div class="feature-item">
+            <strong>Heater Integration:</strong> Velcro duct ports on panels connect to external heating units
+        </div>
+    </div>
+    
+    <div id="stats">
+        <div class="stats-title">System Specs</div>
+        
+        <div class="stat-item">
+            <div class="stat-label">Total Panels</div>
+            <div class="stat-value">24</div>
+            <div class="stat-detail">12 wall + 12 roof panels</div>
+        </div>
+        
+        <div class="stat-item">
+            <div class="stat-label">Coverage Area</div>
+            <div class="stat-value">720 ft²</div>
+            <div class="stat-detail">Complete enclosure</div>
+        </div>
+        
+        <div class="stat-item">
+            <div class="stat-label">Heat Retention</div>
+            <div class="stat-value">R-6</div>
+            <div class="stat-detail">All surfaces insulated</div>
+        </div>
+        
+        <div class="stat-item">
+            <div class="stat-label">Fuel Savings</div>
+            <div class="stat-value">40-50%</div>
+            <div class="stat-detail">vs. standard tarps</div>
+        </div>
+        
+        <div class="stat-item">
+            <div class="stat-label">Setup Time</div>
+            <div class="stat-value">2-3 days</div>
+            <div class="stat-detail">Full installation</div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        🖱️ <strong>Drag</strong> to rotate • <strong>Scroll</strong> to zoom • <strong>Click "Toggle Panels"</strong> to show/hide walls • <strong>Click "X-Ray Mode"</strong> to see inside
+    </div>
+    
+    <div id="controls">
+        <button class="control-btn" id="toggleBtn" onclick="togglePanels()">Toggle Panels</button>
+        <button class="control-btn" id="xrayBtn" onclick="toggleXRay()">X-Ray Mode</button>
+        <button class="control-btn" id="rotateBtn" onclick="toggleRotation()">Auto-Rotate</button>
+        <button class="control-btn secondary" onclick="resetView()">Reset View</button>
+    </div>
+
+    <script>
+        let scene, camera, renderer;
+        let building, scaffolding;
+        let frontPanels = [], backPanels = [], leftPanels = [], rightPanels = [], roofPanels = [];
+        let allPanels = [];
+        let autoRotate = true;
+        let mouseDown = false;
+        let mouseX = 0, mouseY = 0;
+        let panelsVisible = true;
+        let xrayMode = false;
+        
+        function init() {
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB); // Winter sky blue
+            scene.fog = new THREE.Fog(0x87CEEB, 50, 150);
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 500);
+            camera.position.set(30, 20, 30);
+            camera.lookAt(0, 8, 0);
+            
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+            
+            // Lights - Outdoor daylight setup
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            // Sun (main directional light)
+            const sunLight = new THREE.DirectionalLight(0xfff5e6, 0.8);
+            sunLight.position.set(40, 50, 30);
+            sunLight.castShadow = true;
+            sunLight.shadow.camera.left = -60;
+            sunLight.shadow.camera.right = 60;
+            sunLight.shadow.camera.top = 60;
+            sunLight.shadow.camera.bottom = -60;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            scene.add(sunLight);
+            
+            // Sky fill light (blue tint)
+            const skyLight = new THREE.DirectionalLight(0xb3d9ff, 0.3);
+            skyLight.position.set(-30, 20, -30);
+            scene.add(skyLight);
+            
+            // Bounce light from ground
+            const bounceLight = new THREE.DirectionalLight(0xffffff, 0.2);
+            bounceLight.position.set(0, -5, 10);
+            scene.add(bounceLight);
+            
+            // Create scene elements
+            createGround();
+            createBuilding();
+            createScaffolding();
+            createCompletePanelSystem();
+            createNeighborBuildings();
+            createEnvironment();
+            createEquipment();
+            
+            // Controls
+            renderer.domElement.addEventListener('mousedown', onMouseDown, false);
+            renderer.domElement.addEventListener('mousemove', onMouseMove, false);
+            renderer.domElement.addEventListener('mouseup', onMouseUp, false);
+            renderer.domElement.addEventListener('wheel', onWheel, false);
+            window.addEventListener('resize', onWindowResize, false);
+            
+            // Hide loading
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+            }, 1000);
+            
+            // Start animation
+            animate();
+        }
+        
+        function createGround() {
+            // Ground plane
+            const groundGeometry = new THREE.PlaneGeometry(200, 200);
+            const groundMaterial = new THREE.MeshStandardMaterial({
+                color: 0xD3D3D3,
+                roughness: 0.9,
+                metalness: 0.1
+            });
+            const groundPlane = new THREE.Mesh(groundGeometry, groundMaterial);
+            groundPlane.rotation.x = -Math.PI / 2;
+            groundPlane.receiveShadow = true;
+            scene.add(groundPlane);
+            
+            // Construction site area (dirt/gravel)
+            const siteGeometry = new THREE.PlaneGeometry(35, 30);
+            const siteMaterial = new THREE.MeshStandardMaterial({
+                color: 0x8B7355,
+                roughness: 1.0
+            });
+            const siteArea = new THREE.Mesh(siteGeometry, siteMaterial);
+            siteArea.rotation.x = -Math.PI / 2;
+            siteArea.position.y = 0.05;
+            siteArea.receiveShadow = true;
+            scene.add(siteArea);
+            
+            // Road
+            const roadGeometry = new THREE.PlaneGeometry(12, 100);
+            const roadMaterial = new THREE.MeshStandardMaterial({
+                color: 0x2C2C2C,
+                roughness: 0.8
+            });
+            const road = new THREE.Mesh(roadGeometry, roadMaterial);
+            road.rotation.x = -Math.PI / 2;
+            road.position.set(25, 0.02, 0);
+            road.receiveShadow = true;
+            scene.add(road);
+            
+            // Road center line
+            const lineGeometry = new THREE.PlaneGeometry(0.3, 80);
+            const lineMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFFFF00,
+                roughness: 0.7
+            });
+            const roadLine = new THREE.Mesh(lineGeometry, lineMaterial);
+            roadLine.rotation.x = -Math.PI / 2;
+            roadLine.position.set(25, 0.04, 0);
+            scene.add(roadLine);
+        }
+        
+        function createBuilding() {
+            building = new THREE.Group();
+            
+            // Main structure
+            const buildingGeometry = new THREE.BoxGeometry(15, 16, 12);
+            const buildingMaterial = new THREE.MeshStandardMaterial({
+                color: 0xBCAAA4,
+                roughness: 0.8
+            });
+            const mainStructure = new THREE.Mesh(buildingGeometry, buildingMaterial);
+            mainStructure.position.y = 8;
+            mainStructure.castShadow = true;
+            mainStructure.receiveShadow = true;
+            building.add(mainStructure);
+            
+            // Windows
+            for (let floor = 0; floor < 3; floor++) {
+                for (let col = 0; col < 4; col++) {
+                    const windowGeometry = new THREE.BoxGeometry(1.8, 2, 0.3);
+                    const windowMaterial = new THREE.MeshStandardMaterial({
+                        color: 0x87CEEB,
+                        emissive: 0x4A90A4,
+                        emissiveIntensity: 0.3,
+                        metalness: 0.5
+                    });
+                    
+                    // Front windows
+                    const windowFront = new THREE.Mesh(windowGeometry, windowMaterial);
+                    windowFront.position.set(-6 + col * 4, 4 + floor * 4.5, 6.2);
+                    building.add(windowFront);
+                    
+                    // Back windows
+                    const windowBack = windowFront.clone();
+                    windowBack.position.z = -6.2;
+                    building.add(windowBack);
+                }
+            }
+            
+            scene.add(building);
+        }
+        
+        function createScaffolding() {
+            scaffolding = new THREE.Group();
+            
+            const poleMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFFD700,
+                metalness: 0.7,
+                roughness: 0.3
+            });
+            
+            // Vertical poles at all corners and mid-points
+            const polePositions = [
+                // Corners
+                [-9, 0, -8], [9, 0, -8], [-9, 0, 8], [9, 0, 8],
+                // Mid-points
+                [-9, 0, 0], [9, 0, 0], [0, 0, -8], [0, 0, 8],
+                // Roof supports
+                [-4.5, 0, -4], [4.5, 0, -4], [-4.5, 0, 4], [4.5, 0, 4]
+            ];
+            
+            polePositions.forEach(([x, y, z]) => {
+                const poleGeometry = new THREE.CylinderGeometry(0.15, 0.15, 22, 12);
+                const pole = new THREE.Mesh(poleGeometry, poleMaterial);
+                pole.position.set(x, 11, z);
+                pole.castShadow = true;
+                scaffolding.add(pole);
+            });
+            
+            // Horizontal beams at multiple levels
+            for (let level = 0; level < 5; level++) {
+                const y = 4 + level * 4;
+                
+                // Front/back beams
+                for (let z of [-8, 8]) {
+                    const beamGeometry = new THREE.BoxGeometry(18, 0.15, 0.15);
+                    const beam = new THREE.Mesh(beamGeometry, poleMaterial);
+                    beam.position.set(0, y, z);
+                    scaffolding.add(beam);
+                }
+                
+                // Left/right beams
+                for (let x of [-9, 9]) {
+                    const beamGeometry = new THREE.BoxGeometry(0.15, 0.15, 16);
+                    const beam = new THREE.Mesh(beamGeometry, poleMaterial);
+                    beam.position.set(x, y, 0);
+                    scaffolding.add(beam);
+                }
+            }
+            
+            // Roof frame
+            const roofFrameY = 20;
+            // Perimeter
+            const roofPerimeter = [
+                { pos: [0, roofFrameY, -8], size: [18, 0.2, 0.2] },
+                { pos: [0, roofFrameY, 8], size: [18, 0.2, 0.2] },
+                { pos: [-9, roofFrameY, 0], size: [0.2, 0.2, 16] },
+                { pos: [9, roofFrameY, 0], size: [0.2, 0.2, 16] }
+            ];
+            
+            roofPerimeter.forEach(({ pos, size }) => {
+                const beam = new THREE.Mesh(
+                    new THREE.BoxGeometry(...size),
+                    poleMaterial
+                );
+                beam.position.set(...pos);
+                scaffolding.add(beam);
+            });
+            
+            // Roof cross-beams
+            for (let i = -6; i <= 6; i += 3) {
+                const beam = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.15, 0.15, 16),
+                    poleMaterial
+                );
+                beam.position.set(i, roofFrameY, 0);
+                scaffolding.add(beam);
+            }
+            
+            scene.add(scaffolding);
+        }
+        
+        function createCompletePanelSystem() {
+            const panelWidth = 6;
+            const panelHeight = 5;
+            
+            // FRONT PANELS (3 across, 3 high)
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 3; col++) {
+                    const panel = createPanel(panelWidth, panelHeight, 'FRONT');
+                    panel.position.set(-6 + col * 6, 7.5 + row * 5, 8.8);
+                    scene.add(panel);
+                    frontPanels.push(panel);
+                    allPanels.push(panel);
+                }
+            }
+            
+            // BACK PANELS (3 across, 3 high)
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 3; col++) {
+                    const panel = createPanel(panelWidth, panelHeight, 'BACK');
+                    panel.position.set(-6 + col * 6, 7.5 + row * 5, -8.8);
+                    panel.rotation.y = Math.PI;
+                    scene.add(panel);
+                    backPanels.push(panel);
+                    allPanels.push(panel);
+                }
+            }
+            
+            // LEFT PANELS (3 deep, 3 high)
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 3; col++) {
+                    const panel = createPanel(panelHeight, panelHeight, 'LEFT');
+                    panel.rotation.y = Math.PI / 2;
+                    panel.position.set(-9.8, 7.5 + row * 5, -3 + col * 5);
+                    scene.add(panel);
+                    leftPanels.push(panel);
+                    allPanels.push(panel);
+                }
+            }
+            
+            // RIGHT PANELS (3 deep, 3 high)
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 3; col++) {
+                    const panel = createPanel(panelHeight, panelHeight, 'RIGHT');
+                    panel.rotation.y = -Math.PI / 2;
+                    panel.position.set(9.8, 7.5 + row * 5, -3 + col * 5);
+                    scene.add(panel);
+                    rightPanels.push(panel);
+                    allPanels.push(panel);
+                }
+            }
+            
+            // ROOF PANELS (3 across, 4 deep)
+            for (let row = 0; row < 4; row++) {
+                for (let col = 0; col < 3; col++) {
+                    const panel = createPanel(panelWidth, 4, 'ROOF');
+                    panel.rotation.x = -Math.PI / 2;
+                    panel.position.set(-6 + col * 6, 20.5, -6 + row * 4);
+                    scene.add(panel);
+                    roofPanels.push(panel);
+                    allPanels.push(panel);
+                }
+            }
+        }
+        
+        function createPanel(width, height, label) {
+            const panel = new THREE.Group();
+            const thickness = 0.3;
+            
+            // Multi-layer construction
+            const layers = [
+                { color: 0x2C3E50, offset: 0.15, name: 'Exterior PVC' },
+                { color: 0x1C2833, offset: 0.05, name: 'MLV Core' },
+                { color: 0xE67E22, offset: -0.05, name: 'Foam' },
+                { color: 0x95A5A6, offset: -0.15, name: 'Interior Scrim' }
+            ];
+            
+            layers.forEach((layer, index) => {
+                const geometry = new THREE.BoxGeometry(width, height, thickness / 4);
+                const material = new THREE.MeshStandardMaterial({
+                    color: layer.color,
+                    metalness: index === 0 ? 0.4 : 0.2,
+                    roughness: index === 0 ? 0.3 : 0.6,
+                    side: THREE.DoubleSide
+                });
+                
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.z = layer.offset;
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                panel.add(mesh);
+            });
+            
+            // Frame
+            const frameMaterial = new THREE.MeshStandardMaterial({
+                color: 0x0A0A0A,
+                metalness: 0.9,
+                roughness: 0.1
+            });
+            
+            const frameThickness = 0.2;
+            
+            // Horizontal frames
+            const hFrame = new THREE.BoxGeometry(width + 0.3, frameThickness, thickness + 0.2);
+            const topFrame = new THREE.Mesh(hFrame, frameMaterial);
+            topFrame.position.y = height / 2 + frameThickness / 2;
+            topFrame.castShadow = true;
+            panel.add(topFrame);
+            
+            const bottomFrame = topFrame.clone();
+            bottomFrame.position.y = -height / 2 - frameThickness / 2;
+            panel.add(bottomFrame);
+            
+            // Vertical frames
+            const vFrame = new THREE.BoxGeometry(frameThickness, height + 0.3, thickness + 0.2);
+            const leftFrame = new THREE.Mesh(vFrame, frameMaterial);
+            leftFrame.position.x = -width / 2 - frameThickness / 2;
+            leftFrame.castShadow = true;
+            panel.add(leftFrame);
+            
+            const rightFrame = leftFrame.clone();
+            rightFrame.position.x = width / 2 + frameThickness / 2;
+            panel.add(rightFrame);
+            
+            // Grommets
+            const grommetMaterial = new THREE.MeshStandardMaterial({
+                color: 0x2C2C2C,
+                metalness: 0.9,
+                roughness: 0.2
+            });
+            
+            const grommetPositions = [
+                [-width/2 + 0.5, height/2 - 0.5],
+                [width/2 - 0.5, height/2 - 0.5],
+                [-width/2 + 0.5, -height/2 + 0.5],
+                [width/2 - 0.5, -height/2 + 0.5]
+            ];
+            
+            grommetPositions.forEach(([x, y]) => {
+                const grommet = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.12, 0.12, 0.15, 16),
+                    grommetMaterial
+                );
+                grommet.position.set(x, y, 0.2);
+                grommet.rotation.x = Math.PI / 2;
+                panel.add(grommet);
+            });
+            
+            // Logo/branding
+            if (label === 'FRONT' || label === 'LEFT' || label === 'RIGHT') {
+                const logoGeometry = new THREE.PlaneGeometry(width * 0.5, height * 0.12);
+                const logoMaterial = new THREE.MeshStandardMaterial({
+                    color: 0x4FC3F7,
+                    emissive: 0x4FC3F7,
+                    emissiveIntensity: 0.4
+                });
+                const logo = new THREE.Mesh(logoGeometry, logoMaterial);
+                logo.position.z = thickness / 2 + 0.1;
+                panel.add(logo);
+            }
+            
+            panel.userData = { label: label };
+            return panel;
+        }
+        
+        function createNeighborBuildings() {
+            // Left neighbor house (close proximity)
+            const house1 = createHouse(12, 10, 10, 0xD2B48C);
+            house1.position.set(-25, 0, -2);
+            scene.add(house1);
+            
+            // Right neighbor house
+            const house2 = createHouse(11, 12, 9, 0xC4B5A0);
+            house2.position.set(22, 0, 8);
+            scene.add(house2);
+            
+            // Back neighbor house
+            const house3 = createHouse(10, 11, 10, 0xD9C9B8);
+            house3.position.set(-3, 0, -32);
+            scene.add(house3);
+            
+            // Front neighbor house (across the street)
+            const house4 = createHouse(13, 10, 11, 0xBFA98E);
+            house4.position.set(45, 0, 5);
+            scene.add(house4);
+            
+            // Additional houses in background
+            const house5 = createHouse(11, 11, 10, 0xC9B8A8);
+            house5.position.set(-35, 0, 20);
+            scene.add(house5);
+            
+            const house6 = createHouse(10, 12, 9, 0xD0BFA0);
+            house6.position.set(20, 0, -25);
+            scene.add(house6);
+        }
+        
+        function createHouse(width, height, depth, color) {
+            const house = new THREE.Group();
+            
+            // Main structure
+            const bodyGeometry = new THREE.BoxGeometry(width, height, depth);
+            const bodyMaterial = new THREE.MeshStandardMaterial({
+                color: color,
+                roughness: 0.8
+            });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.position.y = height / 2;
+            body.castShadow = true;
+            body.receiveShadow = true;
+            house.add(body);
+            
+            // Roof (peaked)
+            const roofGeometry = new THREE.ConeGeometry(width * 0.8, height * 0.4, 4);
+            const roofMaterial = new THREE.MeshStandardMaterial({
+                color: 0x8B4513,
+                roughness: 0.9
+            });
+            const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+            roof.position.y = height + height * 0.2;
+            roof.rotation.y = Math.PI / 4;
+            roof.castShadow = true;
+            house.add(roof);
+            
+            // Snow on roof
+            const snowGeometry = new THREE.ConeGeometry(width * 0.82, height * 0.2, 4);
+            const snowMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFFFFFF,
+                roughness: 0.9
+            });
+            const snow = new THREE.Mesh(snowGeometry, snowMaterial);
+            snow.position.y = height + height * 0.3;
+            snow.rotation.y = Math.PI / 4;
+            house.add(snow);
+            
+            // Windows
+            const windowMaterial = new THREE.MeshStandardMaterial({
+                color: 0x87CEEB,
+                emissive: 0xFFE5B4,
+                emissiveIntensity: 0.3,
+                metalness: 0.5
+            });
+            
+            // Front windows
+            for (let i = 0; i < 2; i++) {
+                const windowGeometry = new THREE.BoxGeometry(1.5, 1.5, 0.2);
+                const window1 = new THREE.Mesh(windowGeometry, windowMaterial);
+                window1.position.set(-2 + i * 4, height * 0.5, depth / 2 + 0.1);
+                house.add(window1);
+            }
+            
+            // Door
+            const doorGeometry = new THREE.BoxGeometry(1.2, 2.5, 0.2);
+            const doorMaterial = new THREE.MeshStandardMaterial({
+                color: 0x654321,
+                roughness: 0.7
+            });
+            const door = new THREE.Mesh(doorGeometry, doorMaterial);
+            door.position.set(2, 1.25, depth / 2 + 0.1);
+            house.add(door);
+            
+            // Chimney
+            const chimneyGeometry = new THREE.BoxGeometry(0.8, 3, 0.8);
+            const chimneyMaterial = new THREE.MeshStandardMaterial({
+                color: 0x8B4513,
+                roughness: 0.9
+            });
+            const chimney = new THREE.Mesh(chimneyGeometry, chimneyMaterial);
+            chimney.position.set(width * 0.3, height + 1, 0);
+            house.add(chimney);
+            
+            return house;
+        }
+        
+        function createEnvironment() {
+            // Winter trees around the site
+            const treePositions = [
+                [-35, 0, 10], [-30, 0, -15], [-20, 0, 25],
+                [15, 0, -28], [38, 0, -10], [32, 0, 20],
+                [-15, 0, -25], [10, 0, 25], [-40, 0, -5]
+            ];
+            
+            treePositions.forEach(([x, y, z]) => {
+                const tree = createWinterTree();
+                tree.position.set(x, y, z);
+                scene.add(tree);
+            });
+            
+            // Site perimeter fence
+            createSiteFence();
+            
+            // Street elements
+            createStreetElements();
+        }
+        
+        function createWinterTree() {
+            const tree = new THREE.Group();
+            
+            // Trunk
+            const trunkGeometry = new THREE.CylinderGeometry(0.3, 0.4, 4, 8);
+            const trunkMaterial = new THREE.MeshStandardMaterial({
+                color: 0x654321,
+                roughness: 1.0
+            });
+            const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+            trunk.position.y = 2;
+            trunk.castShadow = true;
+            tree.add(trunk);
+            
+            // Foliage (winter - dark green with snow)
+            const foliageGeometry = new THREE.SphereGeometry(2.5, 8, 8);
+            const foliageMaterial = new THREE.MeshStandardMaterial({
+                color: 0x2F4F2F,
+                roughness: 1.0
+            });
+            const foliage = new THREE.Mesh(foliageGeometry, foliageMaterial);
+            foliage.position.y = 5.5;
+            foliage.castShadow = true;
+            tree.add(foliage);
+            
+            // Snow on branches
+            const snowGeometry = new THREE.SphereGeometry(2.6, 8, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+            const snowMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFFFFFF,
+                roughness: 0.9
+            });
+            const snow = new THREE.Mesh(snowGeometry, snowMaterial);
+            snow.position.y = 6.5;
+            tree.add(snow);
+            
+            return tree;
+        }
+        
+        function createSiteFence() {
+            const fenceMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFF6600,
+                roughness: 0.8
+            });
+            
+            const postGeometry = new THREE.CylinderGeometry(0.08, 0.08, 1.5, 8);
+            
+            // Front fence line
+            for (let i = -18; i <= 12; i += 4) {
+                if (i >= -2 && i <= 2) continue; // Gap for entrance
+                const post = new THREE.Mesh(postGeometry, fenceMaterial);
+                post.position.set(i, 0.75, 16);
+                post.castShadow = true;
+                scene.add(post);
+                
+                if (i < 8) {
+                    const rail = new THREE.Mesh(
+                        new THREE.BoxGeometry(4, 0.1, 0.1),
+                        fenceMaterial
+                    );
+                    rail.position.set(i + 2, 1, 16);
+                    scene.add(rail);
+                }
+            }
+            
+            // Side fences
+            const sideFencePositions = [
+                { x: -18, zStart: 16, zEnd: -15 },
+                { x: 12, zStart: 16, zEnd: -15 }
+            ];
+            
+            sideFencePositions.forEach(({ x, zStart, zEnd }) => {
+                for (let z = zStart; z >= zEnd; z -= 4) {
+                    const post = new THREE.Mesh(postGeometry, fenceMaterial);
+                    post.position.set(x, 0.75, z);
+                    post.castShadow = true;
+                    scene.add(post);
+                }
+            });
+        }
+        
+        function createStreetElements() {
+            // Street lamp
+            const lampPole = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.1, 0.12, 8, 8),
+                new THREE.MeshStandardMaterial({ color: 0x404040, metalness: 0.6 })
+            );
+            lampPole.position.set(30, 4, 15);
+            lampPole.castShadow = true;
+            scene.add(lampPole);
+            
+            const lampHead = new THREE.Mesh(
+                new THREE.BoxGeometry(0.8, 0.5, 0.8),
+                new THREE.MeshStandardMaterial({ 
+                    color: 0x000000,
+                    emissive: 0xFFE5B4,
+                    emissiveIntensity: 0.3
+                })
+            );
+            lampHead.position.set(30, 8.5, 15);
+            scene.add(lampHead);
+            
+            // Mailbox
+            const mailbox = new THREE.Group();
+            const mailboxPost = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.08, 0.08, 1.2, 8),
+                new THREE.MeshStandardMaterial({ color: 0x654321 })
+            );
+            mailboxPost.position.y = 0.6;
+            mailbox.add(mailboxPost);
+            
+            const mailboxBody = new THREE.Mesh(
+                new THREE.BoxGeometry(0.6, 0.4, 0.4),
+                new THREE.MeshStandardMaterial({ color: 0x0000FF, metalness: 0.5 })
+            );
+            mailboxBody.position.y = 1.3;
+            mailbox.add(mailboxBody);
+            
+            mailbox.position.set(-22, 0, 12);
+            scene.add(mailbox);
+        }
+        
+        function createEquipment() {
+            // Construction site office trailer
+            const trailerGeometry = new THREE.BoxGeometry(4, 2.5, 8);
+            const trailerMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFFFFFF,
+                roughness: 0.6
+            });
+            const trailer = new THREE.Mesh(trailerGeometry, trailerMaterial);
+            trailer.position.set(-13, 1.25, 12);
+            trailer.castShadow = true;
+            trailer.receiveShadow = true;
+            scene.add(trailer);
+            
+            // Trailer door
+            const doorGeometry = new THREE.BoxGeometry(0.15, 1.8, 1);
+            const doorMaterial = new THREE.MeshStandardMaterial({
+                color: 0x2C3E50
+            });
+            const trailerDoor = new THREE.Mesh(doorGeometry, doorMaterial);
+            trailerDoor.position.set(-11, 1, 12);
+            scene.add(trailerDoor);
+            
+            // Trailer windows
+            for (let i = 0; i < 2; i++) {
+                const window = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.1, 0.8, 1.2),
+                    new THREE.MeshStandardMaterial({ 
+                        color: 0x87CEEB,
+                        emissive: 0xFFE5B4,
+                        emissiveIntensity: 0.2
+                    })
+                );
+                window.position.set(-13, 1.5, 10 + i * 3);
+                scene.add(window);
+            }
+            
+            // Dumpster (green waste container)
+            const dumpsterGeometry = new THREE.BoxGeometry(2.5, 1.5, 6);
+            const dumpsterMaterial = new THREE.MeshStandardMaterial({
+                color: 0x228B22,
+                roughness: 0.8,
+                metalness: 0.3
+            });
+            const dumpster = new THREE.Mesh(dumpsterGeometry, dumpsterMaterial);
+            dumpster.position.set(8, 0.75, -12);
+            dumpster.castShadow = true;
+            scene.add(dumpster);
+            
+            // Material piles (lumber, supplies)
+            for (let i = 0; i < 3; i++) {
+                const pileGeometry = new THREE.BoxGeometry(2, 1, 2);
+                const pileMaterial = new THREE.MeshStandardMaterial({
+                    color: 0x8B7355,
+                    roughness: 1.0
+                });
+                const pile = new THREE.Mesh(pileGeometry, pileMaterial);
+                pile.position.set(-6 + i * 3, 0.5, -10);
+                pile.rotation.y = Math.random() * 0.5;
+                pile.castShadow = true;
+                scene.add(pile);
+            }
+            
+            // Herman Nelson style heater unit
+            const heaterBody = new THREE.BoxGeometry(2, 1.5, 3);
+            const heaterMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFF4500,
+                metalness: 0.5,
+                roughness: 0.4
+            });
+            const heater = new THREE.Mesh(heaterBody, heaterMaterial);
+            heater.position.set(6, 0.75, 12);
+            heater.castShadow = true;
+            scene.add(heater);
+            
+            // Heater exhaust pipe
+            const pipeGeometry = new THREE.CylinderGeometry(0.15, 0.15, 3, 12);
+            const pipeMaterial = new THREE.MeshStandardMaterial({
+                color: 0x808080,
+                metalness: 0.7
+            });
+            const pipe = new THREE.Mesh(pipeGeometry, pipeMaterial);
+            pipe.position.set(6, 2.5, 12);
+            scene.add(pipe);
+            
+            // Heat exhaust (visual effect)
+            const exhaustGeometry = new THREE.CylinderGeometry(0.18, 0.12, 0.8, 8);
+            const exhaustMaterial = new THREE.MeshStandardMaterial({
+                color: 0xCCCCCC,
+                transparent: true,
+                opacity: 0.4,
+                emissive: 0xFFFFFF,
+                emissiveIntensity: 0.2
+            });
+            const exhaust = new THREE.Mesh(exhaustGeometry, exhaustMaterial);
+            exhaust.position.set(6, 4.3, 12);
+            scene.add(exhaust);
+            
+            // Portable generator
+            const generatorGeometry = new THREE.BoxGeometry(1.2, 1, 1.5);
+            const generatorMaterial = new THREE.MeshStandardMaterial({
+                color: 0xFFD700,
+                metalness: 0.6,
+                roughness: 0.4
+            });
+            const generator = new THREE.Mesh(generatorGeometry, generatorMaterial);
+            generator.position.set(9, 0.5, 10);
+            generator.castShadow = true;
+            scene.add(generator);
+            
+            // Construction cones
+            const conePositions = [
+                [-15, 0, 16], [-10, 0, 16], [10, 0, 16],
+                [-18, 0, 10], [12, 0, 10]
+            ];
+            
+            conePositions.forEach(([x, y, z]) => {
+                const cone = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.3, 0.7, 8),
+                    new THREE.MeshStandardMaterial({
+                        color: 0xFF6600,
+                        roughness: 0.8
+                    })
+                );
+                cone.position.set(x, 0.35, z);
+                scene.add(cone);
+            });
+            
+            // Tool boxes
+            for (let i = 0; i < 2; i++) {
+                const toolbox = new THREE.Mesh(
+                    new THREE.BoxGeometry(1, 0.6, 0.5),
+                    new THREE.MeshStandardMaterial({
+                        color: 0xFF0000,
+                        metalness: 0.7,
+                        roughness: 0.3
+                    })
+                );
+                toolbox.position.set(-10 + i * 2, 0.3, 8);
+                toolbox.castShadow = true;
+                scene.add(toolbox);
+            }
+        }
+        
+        function togglePanels() {
+            panelsVisible = !panelsVisible;
+            const btn = document.getElementById('toggleBtn');
+            btn.classList.toggle('active');
+            
+            allPanels.forEach(panel => {
+                panel.visible = panelsVisible;
+            });
+            
+            const viewMode = document.getElementById('view-mode');
+            viewMode.textContent = panelsVisible ? 'COMPLETE COVERAGE' : 'STRUCTURE VIEW';
+            viewMode.classList.add('show');
+            setTimeout(() => viewMode.classList.remove('show'), 2000);
+        }
+        
+        function toggleXRay() {
+            xrayMode = !xrayMode;
+            const btn = document.getElementById('xrayBtn');
+            btn.classList.toggle('active');
+            
+            allPanels.forEach(panel => {
+                panel.children.forEach(child => {
+                    if (child.material) {
+                        child.material.transparent = xrayMode;
+                        child.material.opacity = xrayMode ? 0.3 : 1.0;
+                        child.material.needsUpdate = true;
+                    }
+                });
+            });
+            
+            const viewMode = document.getElementById('view-mode');
+            viewMode.textContent = xrayMode ? 'X-RAY MODE ACTIVE' : 'NORMAL VIEW';
+            viewMode.classList.add('show');
+            setTimeout(() => viewMode.classList.remove('show'), 2000);
+        }
+        
+        function toggleRotation() {
+            autoRotate = !autoRotate;
+            const btn = document.getElementById('rotateBtn');
+            btn.classList.toggle('active');
+        }
+        
+        function resetView() {
+            camera.position.set(30, 20, 30);
+            camera.lookAt(0, 8, 0);
+            autoRotate = true;
+            panelsVisible = true;
+            xrayMode = false;
+            
+            allPanels.forEach(panel => {
+                panel.visible = true;
+                panel.children.forEach(child => {
+                    if (child.material) {
+                        child.material.transparent = false;
+                        child.material.opacity = 1.0;
+                        child.material.needsUpdate = true;
+                    }
+                });
+            });
+            
+            document.getElementById('rotateBtn').classList.remove('active');
+            document.getElementById('toggleBtn').classList.remove('active');
+            document.getElementById('xrayBtn').classList.remove('active');
+        }
+        
+        function onMouseDown(event) {
+            mouseDown = true;
+            mouseX = event.clientX;
+            mouseY = event.clientY;
+        }
+        
+        function onMouseMove(event) {
+            if (!mouseDown) return;
+            
+            const deltaX = event.clientX - mouseX;
+            const deltaY = event.clientY - mouseY;
+            
+            const radius = Math.sqrt(camera.position.x ** 2 + camera.position.z ** 2);
+            const angle = Math.atan2(camera.position.z, camera.position.x);
+            const newAngle = angle - deltaX * 0.005;
+            
+            camera.position.x = radius * Math.cos(newAngle);
+            camera.position.z = radius * Math.sin(newAngle);
+            camera.position.y += deltaY * 0.1;
+            camera.position.y = Math.max(2, Math.min(40, camera.position.y));
+            
+            camera.lookAt(0, 8, 0);
+            
+            mouseX = event.clientX;
+            mouseY = event.clientY;
+            
+            autoRotate = false;
+            document.getElementById('rotateBtn').classList.remove('active');
+        }
+        
+        function onMouseUp() {
+            mouseDown = false;
+        }
+        
+        function onWheel(event) {
+            event.preventDefault();
+            const delta = event.deltaY * 0.05;
+            
+            const direction = new THREE.Vector3();
+            camera.getWorldDirection(direction);
+            camera.position.addScaledVector(direction, -delta);
+            
+            const distance = camera.position.length();
+            if (distance < 15) {
+                camera.position.normalize().multiplyScalar(15);
+            } else if (distance > 60) {
+                camera.position.normalize().multiplyScalar(60);
+            }
+        }
+        
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            if (autoRotate && !mouseDown) {
+                const radius = Math.sqrt(camera.position.x ** 2 + camera.position.z ** 2);
+                const angle = Math.atan2(camera.position.z, camera.position.x) - 0.003;
+                camera.position.x = radius * Math.cos(angle);
+                camera.position.z = radius * Math.sin(angle);
+                camera.lookAt(0, 8, 0);
+            }
+            
+            renderer.render(scene, camera);
+        }
+        
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
